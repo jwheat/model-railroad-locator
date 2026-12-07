@@ -10,8 +10,15 @@
                         <button type="button" wire:click="cancelReply" class="text-stone-400 hover:text-stone-700">cancel</button>
                     </p>
                 @endif
-                <textarea wire:model="body" rows="3" placeholder="Share a tip, ask a question, or say thanks..."
-                          class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
+                <x-markdown-editor
+                    name="body"
+                    id="comment-body"
+                    :value="$body"
+                    placeholder="Share a tip, ask a question, or say thanks..."
+                    min-height="160px"
+                    max-height="320px"
+                    data-markdown-reset-event="comment-added"
+                />
                 @error('body')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror
                 @error('replyTo')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror
                 <div class="mt-2 flex items-center justify-between">
@@ -43,7 +50,9 @@
                         </a>
                         <span class="text-xs text-stone-400">{{ $comment->created_at->diffForHumans() }}</span>
                     </div>
-                    <p class="mt-2 text-sm leading-6 whitespace-pre-line text-stone-700">{{ $comment->body }}</p>
+                    <div class="prose-rail prose-rail-sm mt-2 text-sm text-stone-700">
+                        {!! Str::markdown($comment->body, ['html_input' => 'strip', 'allow_unsafe_links' => false, 'renderer' => ['soft_break' => "<br>\n"]]) !!}
+                    </div>
 
                     <div class="mt-3 flex items-center gap-4 text-xs font-medium text-stone-500">
                         @auth
@@ -70,7 +79,9 @@
                                     </a>
                                     <span class="text-xs text-stone-400">{{ $reply->created_at->diffForHumans() }}</span>
                                 </div>
-                                <p class="mt-1 text-sm leading-6 whitespace-pre-line text-stone-700">{{ $reply->body }}</p>
+                                <div class="prose-rail prose-rail-sm mt-1 text-sm text-stone-700">
+                                    {!! Str::markdown($reply->body, ['html_input' => 'strip', 'allow_unsafe_links' => false, 'renderer' => ['soft_break' => "<br>\n"]]) !!}
+                                </div>
                                 @if (auth()->id() === $reply->user_id || auth()->user()?->isAdmin())
                                     <button type="button" wire:click="deleteComment({{ $reply->id }})"
                                             wire:confirm="Delete this reply?"

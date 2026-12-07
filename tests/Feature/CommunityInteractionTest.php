@@ -29,7 +29,9 @@ class CommunityInteractionTest extends TestCase
             ])
             ->set('body', 'Great progress on the yard throat.')
             ->call('addComment')
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertDispatched('comment-added')
+            ->assertSet('body', '');
 
         $this->assertDatabaseHas('comments', [
             'commentable_type' => Post::class,
@@ -51,6 +53,50 @@ class CommunityInteractionTest extends TestCase
             ])
             ->call('addComment')
             ->assertHasErrors(['body' => 'required']);
+    }
+
+    public function test_comment_form_uses_the_markdown_editor(): void
+    {
+        $user = User::factory()->create();
+        $post = Post::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(Comments::class, [
+                'commentableType' => 'post',
+                'commentableId' => $post->id,
+            ])
+            ->assertSeeHtml('data-markdown-editor-input')
+            ->assertSeeHtml('data-markdown-reset-event="comment-added"');
+    }
+
+    public function test_comment_and_reply_bodies_render_as_safe_markdown(): void
+    {
+        $user = User::factory()->create();
+        $post = Post::factory()->create();
+        $comment = Comment::factory()->create([
+            'commentable_type' => Post::class,
+            'commentable_id' => $post->id,
+            'user_id' => $user->id,
+            'body' => "**Great** yard throat\nsecond line <script>alert('x')</script>",
+        ]);
+
+        Comment::factory()->create([
+            'commentable_type' => Post::class,
+            'commentable_id' => $post->id,
+            'user_id' => $user->id,
+            'parent_id' => $comment->id,
+            'body' => '_Thanks_ for sharing',
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(Comments::class, [
+                'commentableType' => 'post',
+                'commentableId' => $post->id,
+            ])
+            ->assertSeeHtml('<strong>Great</strong>')
+            ->assertSeeHtml('<em>Thanks</em>')
+            ->assertSeeHtml('<br>')
+            ->assertDontSeeHtml('<script>');
     }
 
     public function test_member_can_delete_their_own_comment(): void

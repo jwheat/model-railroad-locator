@@ -568,6 +568,33 @@ function initMarkdownEditors(root = document) {
     });
 }
 
+const markdownResetEvents = new Set();
+
+function bindMarkdownEditorResets(root = document) {
+    root.querySelectorAll('[data-markdown-reset-event]').forEach((wrapper) => {
+        const eventName = wrapper.dataset.markdownResetEvent;
+
+        if (!eventName || markdownResetEvents.has(eventName)) {
+            return;
+        }
+
+        markdownResetEvents.add(eventName);
+
+        window.addEventListener(eventName, () => {
+            document.querySelectorAll('[data-markdown-reset-event]').forEach((candidate) => {
+                if (candidate.dataset.markdownResetEvent !== eventName) {
+                    return;
+                }
+
+                candidate.querySelectorAll('textarea[data-markdown-editor-input]').forEach((textarea) => {
+                    textarea._markdownEditor?.value('');
+                    textarea.value = '';
+                });
+            });
+        });
+    });
+}
+
 document.addEventListener('livewire:navigating', () => {
     document.querySelectorAll('textarea[data-markdown-editor-ready="true"]').forEach((textarea) => {
         textarea._markdownEditor?.cleanup();
@@ -609,6 +636,7 @@ function registerLivewireHooks() {
     window.Livewire.hook('morph.updated', () => {
         initLayoutMap();
         initMarkdownEditors();
+        bindMarkdownEditorResets();
     });
 
     return true;
@@ -621,6 +649,7 @@ if (!registerLivewireHooks()) {
 function initPageEnhancements() {
     initLayoutMap();
     initMarkdownEditors();
+    bindMarkdownEditorResets();
 }
 
 if (document.readyState === 'loading') {
