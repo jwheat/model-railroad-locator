@@ -22,6 +22,10 @@ class AuthController extends Controller
 
     public function login(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => Str::lower((string) $request->input('email')),
+        ]);
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -56,6 +60,11 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
+        $request->merge([
+            'username' => Str::lower((string) $request->input('username')),
+            'email' => Str::lower((string) $request->input('email')),
+        ]);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'alpha_dash', 'min:3', 'max:30', 'unique:users,username'],
@@ -65,7 +74,7 @@ class AuthController extends Controller
 
         $user = User::create([
             'name' => $validated['name'],
-            'username' => Str::lower($validated['username']),
+            'username' => $validated['username'],
             'display_name' => $validated['name'],
             'email' => $validated['email'],
             'password' => $validated['password'],
@@ -94,6 +103,10 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => Str::lower((string) $request->input('email')),
+        ]);
+
         $validated = $request->validate([
             'email' => ['required', 'email'],
         ]);
@@ -117,6 +130,10 @@ class AuthController extends Controller
 
     public function resetPassword(Request $request): RedirectResponse
     {
+        $request->merge([
+            'email' => Str::lower((string) $request->input('email')),
+        ]);
+
         $validated = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'email'],
@@ -140,11 +157,15 @@ class AuthController extends Controller
             if ($user) {
                 Auth::login($user);
                 $request->session()->regenerate();
+
+                return redirect()
+                    ->route('home')
+                    ->with('status', 'Your password has been reset.');
             }
         }
 
         return redirect()
             ->route('login')
-            ->with('status', $status === PasswordBroker::PASSWORD_RESET ? 'Your password has been reset. Please sign in.' : __($status));
+            ->with('status', __($status));
     }
 }

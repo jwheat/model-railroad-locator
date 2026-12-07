@@ -13,6 +13,7 @@ class ClubController extends Controller
 
         $layouts = $club->layouts()
             ->visible()
+            ->with('owner')
             ->withCount('posts')
             ->latest()
             ->get();

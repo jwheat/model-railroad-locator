@@ -122,7 +122,10 @@ class Post extends Model
             return $this->excerpt;
         }
 
-        return Str::limit(strip_tags(Str::markdown($this->body, ['html_input' => 'strip'])), $limit);
+        return Str::limit(strip_tags(Str::markdown($this->body, [
+            'html_input' => 'strip',
+            'allow_unsafe_links' => false,
+        ])), $limit);
     }
 
     public function readingMinutes(): int

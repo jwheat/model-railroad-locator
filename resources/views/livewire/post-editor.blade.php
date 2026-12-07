@@ -6,7 +6,7 @@
                 {{ $postId ? 'Edit story' : 'Write a story' }}
             </h1>
             <p class="mt-2 max-w-2xl text-sm text-stone-600">
-                Markdown is supported. Raw HTML is stripped for safety. Add a cover photo, a photo gallery, and an optional video embed.
+                Use the toolbar to format your story. Raw HTML is stripped for safety. Add a cover photo, a photo gallery, and an optional video embed.
             </p>
         </div>
         <div class="flex gap-2">
@@ -41,9 +41,19 @@
 
             <div>
                 <label for="body" class="block text-sm font-medium text-stone-700">Story</label>
-                <textarea id="body" wire:model.live.debounce.700ms="body" rows="16"
-                          placeholder="## This week on the layout&#10;&#10;We finally finished the yard throat..."
-                          class="mt-1 w-full rounded-xl border border-stone-300 px-4 py-3 font-mono text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
+                <p class="mt-1 text-xs text-stone-500">
+                    Use the toolbar to add headings, lists, and links. The live preview updates as you type.
+                </p>
+                <x-markdown-editor
+                    name="body"
+                    :value="$body"
+                    live
+                    :debounce="700"
+                    placeholder="Start with a heading, then tell us what changed on the layout..."
+                    min-height="360px"
+                    max-height="560px"
+                    class="mt-2"
+                />
                 @error('body')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror
             </div>
 

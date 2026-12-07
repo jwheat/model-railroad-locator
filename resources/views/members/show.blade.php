@@ -69,8 +69,8 @@
     <section class="mt-12">
         <div class="flex items-end justify-between gap-4">
             <h2 class="text-xl font-semibold tracking-tight text-stone-900">Stories</h2>
-            <a href="{{ route('posts.index', ['q' => $member->displayName()]) }}" class="text-sm font-semibold text-emerald-800 hover:text-emerald-600">
-                Search the blog &rarr;
+            <a href="{{ route('posts.index') }}" class="text-sm font-semibold text-emerald-800 hover:text-emerald-600">
+                Browse all stories &rarr;
             </a>
         </div>
 

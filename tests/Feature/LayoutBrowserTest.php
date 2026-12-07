@@ -151,4 +151,20 @@ class LayoutBrowserTest extends TestCase
             ->call('setViewMode', 'list')
             ->assertSet('viewMode', 'list');
     }
+
+    public function test_map_marker_json_is_not_double_escaped(): void
+    {
+        Layout::factory()->create([
+            'name' => 'Mapped Line',
+            'latitude' => 45.52,
+            'longitude' => -122.68,
+        ]);
+
+        $html = Livewire::test(LayoutBrowser::class)
+            ->call('setViewMode', 'map')
+            ->html();
+
+        $this->assertStringContainsString('data-layouts="[{&quot;id&quot;', $html);
+        $this->assertStringNotContainsString('&amp;quot;', $html);
+    }
 }

@@ -6,11 +6,14 @@ use App\Models\Layout;
 use App\Models\Post;
 use App\ReactionType;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class ReactionBar extends Component
 {
+    use AuthorizesRequests;
+
     #[Locked]
     public string $reactionableType;
 
@@ -52,6 +55,8 @@ class ReactionBar extends Component
         }
 
         $reactionable = $this->reactionable();
+        $this->authorize('view', $reactionable);
+
         $existing = $reactionable->reactions()
             ->where('user_id', auth()->id())
             ->first();

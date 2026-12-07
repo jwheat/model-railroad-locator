@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import 'easymde/dist/easymde.min.css';
+@import 'font-awesome/css/font-awesome.min.css';
 
 [x-cloak] {
     display: none !important;
@@ -113,6 +115,61 @@
         border-color: var(--color-stone-200);
         margin: 2rem 0;
     }
+}
+
+.markdown-editor .EasyMDEContainer .editor-toolbar {
+    border: 1px solid var(--color-stone-300);
+    border-bottom: 0;
+    border-radius: 0.75rem 0.75rem 0 0;
+    background: var(--color-stone-50);
+    padding: 0.45rem 0.5rem;
+}
+
+.markdown-editor .EasyMDEContainer .editor-toolbar button {
+    min-width: 34px;
+    height: 34px;
+    border-radius: 0.5rem;
+    color: var(--color-stone-600);
+}
+
+.markdown-editor .EasyMDEContainer .editor-toolbar button i {
+    font-size: 1rem;
+}
+
+.markdown-editor .EasyMDEContainer .editor-toolbar button.active,
+.markdown-editor .EasyMDEContainer .editor-toolbar button:hover {
+    background: var(--color-emerald-100);
+    border-color: var(--color-emerald-200);
+    color: var(--color-emerald-900);
+}
+
+.markdown-editor .EasyMDEContainer .editor-toolbar i.separator {
+    border-left-color: var(--color-stone-300);
+    border-right-color: transparent;
+}
+
+.markdown-editor .EasyMDEContainer .CodeMirror {
+    border: 1px solid var(--color-stone-300);
+    border-top: 0;
+    border-radius: 0 0 0.75rem 0.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--color-stone-800);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.7;
+}
+
+.markdown-editor .EasyMDEContainer .CodeMirror-focused {
+    border-color: var(--color-emerald-500);
+    box-shadow: 0 0 0 2px var(--color-emerald-200);
+    outline: none;
+}
+
+.markdown-editor .EasyMDEContainer .editor-preview,
+.markdown-editor .EasyMDEContainer .editor-preview-side {
+    background: var(--color-stone-50);
+    border-color: var(--color-stone-300);
+    padding: 1rem;
 }
 
 .leaflet-container {

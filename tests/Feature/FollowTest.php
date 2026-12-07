@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\LayoutVisibility;
 use App\Livewire\FollowButton;
 use App\Models\Layout;
 use App\Models\User;
@@ -89,6 +90,24 @@ class FollowTest extends TestCase
         ])
             ->call('toggle')
             ->assertRedirect(route('login'));
+
+        $this->assertDatabaseCount('follows', 0);
+    }
+
+    public function test_member_cannot_follow_a_private_layout_they_cannot_view(): void
+    {
+        $user = User::factory()->create();
+        $layout = Layout::factory()->create([
+            'visibility' => LayoutVisibility::Private,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(FollowButton::class, [
+                'followableType' => 'layout',
+                'followableId' => $layout->id,
+            ])
+            ->call('toggle')
+            ->assertForbidden();
 
         $this->assertDatabaseCount('follows', 0);
     }

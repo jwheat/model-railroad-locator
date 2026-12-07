@@ -48,6 +48,16 @@ class LayoutEditorTest extends TestCase
         $this->assertEqualsWithDelta(45.5152, $layout->latitude, 0.0000001);
     }
 
+    public function test_layout_editor_uses_the_markdown_editor(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(LayoutEditor::class)
+            ->assertSeeHtml('data-markdown-editor-input')
+            ->assertSeeHtml('wire:model="description"');
+    }
+
     public function test_member_can_upload_multiple_photos_with_a_layout(): void
     {
         Storage::fake('public');

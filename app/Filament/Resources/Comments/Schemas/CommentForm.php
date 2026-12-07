@@ -2,6 +2,9 @@
 
 namespace App\Filament\Resources\Comments\Schemas;
 
+use App\Models\Layout;
+use App\Models\Post;
+use Filament\Forms\Components\MorphToSelect;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Schema;
@@ -15,6 +18,19 @@ class CommentForm
                 Select::make('user_id')
                     ->relationship('user', 'name')
                     ->label('Author')
+                    ->searchable()
+                    ->preload()
+                    ->required(),
+                MorphToSelect::make('commentable')
+                    ->label('Comment on')
+                    ->types([
+                        MorphToSelect\Type::make(Post::class)
+                            ->label('Story')
+                            ->titleAttribute('title'),
+                        MorphToSelect\Type::make(Layout::class)
+                            ->label('Layout')
+                            ->titleAttribute('name'),
+                    ])
                     ->searchable()
                     ->preload()
                     ->required(),

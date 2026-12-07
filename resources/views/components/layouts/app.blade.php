@@ -92,7 +92,9 @@
             <div class="flex flex-wrap gap-4">
                 <a href="{{ route('layouts.index') }}" class="hover:text-stone-900">Browse layouts</a>
                 <a href="{{ route('posts.index') }}" class="hover:text-stone-900">Read stories</a>
-                <a href="{{ route('register') }}" class="hover:text-stone-900">Create a free account</a>
+                @guest
+                    <a href="{{ route('register') }}" class="hover:text-stone-900">Create a free account</a>
+                @endguest
             </div>
         </div>
     </footer>

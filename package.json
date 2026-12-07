@@ -17,6 +17,8 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "easymde": "^2.21.0",
+        "font-awesome": "^4.7.0",
         "leaflet": "^1.9.4"
     }
 }

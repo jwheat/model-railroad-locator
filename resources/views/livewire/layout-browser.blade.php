@@ -103,9 +103,9 @@
                      class="h-[28rem] w-full sm:h-[34rem]"
                      role="region"
                      aria-label="Map of model railroad layouts"
-                     data-layouts="{{ e(json_encode($mapLayouts)) }}"
+                     data-layouts="{{ json_encode($mapLayouts) }}"
                      data-unit="{{ $distanceUnit }}"
-                     data-user-location="{{ $latitude !== null && $longitude !== null ? e(json_encode(['latitude' => $latitude, 'longitude' => $longitude])) : '' }}"></div>
+                     data-user-location="{{ $latitude !== null && $longitude !== null ? json_encode(['latitude' => $latitude, 'longitude' => $longitude]) : '' }}"></div>
             </div>
 
             @if (count($mapLayouts) === 0)

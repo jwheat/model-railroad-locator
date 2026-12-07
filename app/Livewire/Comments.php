@@ -56,16 +56,36 @@ class Comments extends Component
 
     public function addComment(): void
     {
-        $this->authorize('create', Comment::class);
+        $commentable = $this->commentable();
+
+        $this->authorize('view', $commentable);
+        $this->authorize('create', [Comment::class, $commentable]);
 
         $validated = $this->validate([
             'body' => ['required', 'string', 'max:4000'],
-            'replyTo' => ['nullable', 'integer', 'exists:comments,id'],
+            'replyTo' => ['nullable', 'integer'],
         ]);
 
-        $this->commentable()->comments()->create([
+        $parentId = null;
+
+        if ($validated['replyTo'] !== null) {
+            $parent = $commentable->comments()
+                ->whereKey($validated['replyTo'])
+                ->whereNull('parent_id')
+                ->first();
+
+            if (! $parent) {
+                $this->addError('replyTo', 'That comment is not available to reply to.');
+
+                return;
+            }
+
+            $parentId = $parent->id;
+        }
+
+        $commentable->comments()->create([
             'user_id' => auth()->id(),
-            'parent_id' => $validated['replyTo'] ?? null,
+            'parent_id' => $parentId,
             'body' => $validated['body'],
         ]);
 
@@ -75,7 +95,7 @@ class Comments extends Component
 
     public function deleteComment(int $commentId): void
     {
-        $comment = Comment::query()->findOrFail($commentId);
+        $comment = $this->commentable()->comments()->findOrFail($commentId);
 
         $this->authorize('delete', $comment);
 
@@ -94,7 +114,6 @@ class Comments extends Component
 
         return view('livewire.comments', [
             'comments' => $comments,
-            'total' => $commentable->comments()->count(),
         ]);
     }
 }

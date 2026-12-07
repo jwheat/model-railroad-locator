@@ -13,6 +13,7 @@
                 <textarea wire:model="body" rows="3" placeholder="Share a tip, ask a question, or say thanks..."
                           class="w-full rounded-xl border border-stone-300 px-3 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
                 @error('body')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror
+                @error('replyTo')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror
                 <div class="mt-2 flex items-center justify-between">
                     <p class="text-xs text-stone-400">Be kind. No spam or self-promotion.</p>
                     <button type="button" wire:click="addComment" wire:loading.attr="disabled"

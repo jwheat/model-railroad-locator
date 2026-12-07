@@ -36,7 +36,7 @@ class PasswordResetTest extends TestCase
             'email' => $user->email,
             'password' => 'new-password123',
             'password_confirmation' => 'new-password123',
-        ])->assertRedirect(route('login'));
+        ])->assertRedirect(route('home'));
 
         $this->assertAuthenticated();
 

@@ -71,7 +71,9 @@
                 </div>
 
                 @if ($layout->description)
-                    <p class="mt-6 leading-7 text-stone-700">{{ $layout->description }}</p>
+                    <div class="prose-rail mt-6">
+                        {!! Str::markdown($layout->description, ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
+                    </div>
                 @endif
             </div>
 

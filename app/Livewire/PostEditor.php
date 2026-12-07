@@ -86,6 +86,14 @@ class PostEditor extends Component
 
     private function saveDraftOrPublish(bool $publishing): void
     {
+        $post = $this->postId ? Post::findOrFail($this->postId) : null;
+
+        if ($post) {
+            $this->authorize('update', $post);
+        } else {
+            $this->authorize('create', Post::class);
+        }
+
         $this->validate($this->rules($publishing));
 
         $attributes = [
@@ -95,22 +103,18 @@ class PostEditor extends Component
             'layout_id' => $this->layoutId,
             'club_id' => $this->clubId,
             'status' => $publishing ? PostStatus::Published : PostStatus::Draft,
-            'published_at' => $publishing ? now() : null,
+            'published_at' => $publishing ? ($post?->published_at ?? now()) : null,
         ];
 
-        $oldCover = null;
+        $oldCover = $post?->cover_image_path;
 
         if ($this->cover) {
             $attributes['cover_image_path'] = $this->cover->store('posts', 'public');
         }
 
-        if ($this->postId) {
-            $post = Post::findOrFail($this->postId);
-            $this->authorize('update', $post);
-            $oldCover = $post->cover_image_path;
+        if ($post) {
             $post->update($attributes);
         } else {
-            $this->authorize('create', Post::class);
             $post = auth()->user()->posts()->create($attributes);
             $this->postId = $post->id;
         }

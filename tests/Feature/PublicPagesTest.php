@@ -2,6 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\LayoutVisibility;
+use App\MembershipRole;
+use App\Models\Club;
 use App\Models\Layout;
 use App\Models\Post;
 use App\Models\User;
@@ -46,6 +49,30 @@ class PublicPagesTest extends TestCase
         $this->get(route('layouts.show', $layout))
             ->assertOk()
             ->assertSee($layout->name);
+    }
+
+    public function test_layout_page_renders_description_as_markdown(): void
+    {
+        $layout = Layout::factory()->create([
+            'description' => "**Heavy** freight on the branch.\n\n- Yard\n- Roundhouse",
+        ]);
+
+        $this->get(route('layouts.show', $layout))
+            ->assertOk()
+            ->assertSee('<strong>Heavy</strong>', false)
+            ->assertSee('<li>Yard</li>', false);
+    }
+
+    public function test_layout_page_strips_raw_html_from_description(): void
+    {
+        $layout = Layout::factory()->create([
+            'description' => '<b>Bold</b> and **Safe**',
+        ]);
+
+        $this->get(route('layouts.show', $layout))
+            ->assertOk()
+            ->assertDontSee('<b>Bold</b>', false)
+            ->assertSee('<strong>Safe</strong>', false);
     }
 
     public function test_post_page_loads_for_published_post(): void
@@ -112,6 +139,52 @@ class PublicPagesTest extends TestCase
         $layout = Layout::factory()->private()->create();
 
         $this->get(route('layouts.show', $layout))->assertForbidden();
+    }
+
+    public function test_unlisted_layout_is_visible_by_link_to_guests(): void
+    {
+        $layout = Layout::factory()->create([
+            'visibility' => LayoutVisibility::Unlisted,
+        ]);
+
+        $this->get(route('layouts.show', $layout))
+            ->assertOk()
+            ->assertSee($layout->name);
+    }
+
+    public function test_private_layout_is_visible_to_club_admins(): void
+    {
+        $club = Club::factory()->create();
+        $layout = Layout::factory()->private()->create(['club_id' => $club->id]);
+        $clubAdmin = User::factory()->create();
+
+        $club->memberships()->create([
+            'user_id' => $clubAdmin->id,
+            'role' => MembershipRole::Admin,
+            'joined_at' => now(),
+        ]);
+
+        $this->actingAs($clubAdmin)
+            ->get(route('layouts.show', $layout))
+            ->assertOk()
+            ->assertSee($layout->name);
+    }
+
+    public function test_private_layout_is_not_visible_to_regular_club_members(): void
+    {
+        $club = Club::factory()->create();
+        $layout = Layout::factory()->private()->create(['club_id' => $club->id]);
+        $member = User::factory()->create();
+
+        $club->memberships()->create([
+            'user_id' => $member->id,
+            'role' => MembershipRole::Member,
+            'joined_at' => now(),
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('layouts.show', $layout))
+            ->assertForbidden();
     }
 
     public function test_admin_panel_requires_an_admin(): void

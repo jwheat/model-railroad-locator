@@ -18,6 +18,7 @@ class MemberController extends Controller
 
         $layouts = $user->layouts()
             ->visible()
+            ->with('owner')
             ->withCount('posts')
             ->latest()
             ->get();

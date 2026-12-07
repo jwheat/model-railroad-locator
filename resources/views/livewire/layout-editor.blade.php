@@ -46,9 +46,17 @@
 
             <div>
                 <label for="description" class="block text-sm font-medium text-stone-700">Description</label>
-                <textarea id="description" wire:model="description" rows="5"
-                          placeholder="Tell visitors what makes this railroad interesting..."
-                          class="mt-1 w-full rounded-xl border border-stone-300 px-4 py-2.5 text-sm shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
+                <p class="mt-1 text-xs text-stone-500">
+                    Use the toolbar to add headings, lists, and links. Choose Preview to see how it will look.
+                </p>
+                <x-markdown-editor
+                    name="description"
+                    :value="$description"
+                    placeholder="Tell visitors what makes this railroad interesting..."
+                    min-height="200px"
+                    max-height="360px"
+                    class="mt-2"
+                />
                 @error('description')<p class="mt-1 text-sm text-rose-700">{{ $message }}</p>@enderror
             </div>
 

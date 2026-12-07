@@ -59,6 +59,37 @@ class PostEditorTest extends TestCase
         ]);
     }
 
+    public function test_republishing_a_story_keeps_its_original_publish_date(): void
+    {
+        $user = User::factory()->create();
+        $publishedAt = now()->subMonth()->startOfMinute();
+
+        $post = Post::factory()->create([
+            'user_id' => $user->id,
+            'status' => PostStatus::Published,
+            'published_at' => $publishedAt,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(PostEditor::class, ['post' => $post])
+            ->set('title', 'Updated title')
+            ->call('publish')
+            ->assertHasNoErrors()
+            ->assertRedirect();
+
+        $this->assertTrue($post->fresh()->published_at->equalTo($publishedAt));
+    }
+
+    public function test_story_editor_uses_the_markdown_editor_with_a_live_preview(): void
+    {
+        $user = User::factory()->create();
+
+        Livewire::actingAs($user)
+            ->test(PostEditor::class)
+            ->assertSeeHtml('data-markdown-editor-input')
+            ->assertSeeHtml('wire:model.live.debounce.700ms="body"');
+    }
+
     public function test_member_can_upload_multiple_photos_with_a_story(): void
     {
         Storage::fake('public');

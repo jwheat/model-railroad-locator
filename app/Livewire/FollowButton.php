@@ -6,11 +6,14 @@ use App\Models\Club;
 use App\Models\Layout;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class FollowButton extends Component
 {
+    use AuthorizesRequests;
+
     #[Locked]
     public string $followableType;
 
@@ -47,6 +50,10 @@ class FollowButton extends Component
         }
 
         $followable = $this->followable();
+
+        if ($followable instanceof Layout) {
+            $this->authorize('view', $followable);
+        }
 
         if ($followable instanceof User && $followable->id === auth()->id()) {
             return;

@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import EasyMDE from 'easymde';
 
 const DEFAULT_CENTER = [39.8283, -98.5795];
 const DEFAULT_ZOOM = 4;
@@ -499,6 +500,81 @@ function initLayoutMap() {
 
 window.mrlUseMyLocation = requestBrowserLocation;
 
+const markdownEditorToolbar = [
+    'bold',
+    'italic',
+    'heading',
+    '|',
+    'quote',
+    'unordered-list',
+    'ordered-list',
+    '|',
+    'link',
+    '|',
+    'preview',
+    'side-by-side',
+    'fullscreen',
+    '|',
+    'undo',
+    'redo',
+];
+
+function initMarkdownEditors(root = document) {
+    root.querySelectorAll('textarea[data-markdown-editor-input]').forEach((textarea) => {
+        if (textarea.dataset.markdownEditorReady === 'true') {
+            return;
+        }
+
+        const editor = new EasyMDE({
+            element: textarea,
+            autoDownloadFontAwesome: false,
+            forceSync: true,
+            nativeSpellChecker: true,
+            spellChecker: false,
+            status: false,
+            minHeight: textarea.dataset.markdownMinHeight || '240px',
+            maxHeight: textarea.dataset.markdownMaxHeight || '520px',
+            toolbar: markdownEditorToolbar,
+            promptURLs: true,
+            previewClass: ['editor-preview', 'prose-rail'],
+            renderingConfig: {
+                singleLineBreaks: false,
+            },
+        });
+
+        const label = document.querySelector(`label[for="${textarea.id}"]`);
+        const input = editor.codemirror.getInputField();
+
+        if (input && label) {
+            input.setAttribute('aria-label', label.textContent.trim());
+
+            label.addEventListener('click', (event) => {
+                event.preventDefault();
+                editor.codemirror.focus();
+            });
+        }
+
+        editor.codemirror.on('change', (codemirror, change) => {
+            if (change.origin === 'setValue') {
+                return;
+            }
+
+            textarea.value = editor.value();
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+
+        textarea._markdownEditor = editor;
+        textarea.dataset.markdownEditorReady = 'true';
+    });
+}
+
+document.addEventListener('livewire:navigating', () => {
+    document.querySelectorAll('textarea[data-markdown-editor-ready="true"]').forEach((textarea) => {
+        textarea._markdownEditor?.cleanup();
+        delete textarea._markdownEditor;
+    });
+});
+
 window.addEventListener('layout-map-updated', (event) => {
     const detail = event.detail || {};
 
@@ -525,16 +601,32 @@ window.addEventListener('layout-map-updated', (event) => {
     requestAnimationFrame(() => setTimeout(applyUpdate, 0));
 });
 
-document.addEventListener('livewire:init', () => {
-    if (window.Livewire?.hook) {
-        window.Livewire.hook('morph.updated', () => initLayoutMap());
+function registerLivewireHooks() {
+    if (!window.Livewire?.hook) {
+        return false;
     }
-});
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initLayoutMap);
-} else {
-    initLayoutMap();
+    window.Livewire.hook('morph.updated', () => {
+        initLayoutMap();
+        initMarkdownEditors();
+    });
+
+    return true;
 }
 
-document.addEventListener('livewire:navigated', initLayoutMap);
+if (!registerLivewireHooks()) {
+    document.addEventListener('livewire:init', registerLivewireHooks);
+}
+
+function initPageEnhancements() {
+    initLayoutMap();
+    initMarkdownEditors();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPageEnhancements);
+} else {
+    initPageEnhancements();
+}
+
+document.addEventListener('livewire:navigated', initPageEnhancements);

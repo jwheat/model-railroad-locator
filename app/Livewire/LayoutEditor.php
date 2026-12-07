@@ -94,7 +94,9 @@ class LayoutEditor extends Component
 
     public function save()
     {
-        $this->authorize($this->layoutId ? 'update' : 'create', $this->layoutId ? Layout::findOrFail($this->layoutId) : Layout::class);
+        $layout = $this->layoutId ? Layout::findOrFail($this->layoutId) : null;
+
+        $this->authorize($layout ? 'update' : 'create', $layout ?? Layout::class);
 
         $this->validate();
 
@@ -111,15 +113,13 @@ class LayoutEditor extends Component
             'visibility' => $this->visibility,
         ];
 
-        $oldCover = null;
+        $oldCover = $layout?->cover_image_path;
 
         if ($this->cover) {
             $attributes['cover_image_path'] = $this->cover->store('layouts', 'public');
         }
 
-        if ($this->layoutId) {
-            $layout = Layout::findOrFail($this->layoutId);
-            $oldCover = $layout->cover_image_path;
+        if ($layout) {
             $layout->update($attributes);
         } else {
             $layout = auth()->user()->layouts()->create($attributes);
